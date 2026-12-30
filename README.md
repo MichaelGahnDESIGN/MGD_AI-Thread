@@ -14,7 +14,7 @@
 
 Ein Skill für KI-Agenten (**Claude Code** & **ChatGPT Codex**), der eine
 Übergabe schreibt, bevor das Kontextfenster voll ist — damit ein neuer Thread
-nahtlos weiterarbeitet, statt bei null anzufangen.
+nahtlos weiterarbeitet, statt bei null anzufangen. Nach dem Speichern startet `/thread` den neuen Chat automatisch, sofern die Umgebung das unterstützt.
 
 Vor der Übergabe sichert er fertige und geprüfte Projektarbeit mit Commit und
 Push, wenn ein Remote eingerichtet ist und die Projektregeln das erlauben.
@@ -67,16 +67,18 @@ Nach der Installation in einem beliebigen Projekt `/thread` eingeben.
 > **🤖 FÜR KI-AGENTEN** — Der Befehl sammelt Fakten aus dem Projekt (nicht aus
 > der Erinnerung: `git log`, `git status`, `git rev-parse`), bezieht optional
 > offene Todos aus dem `/todo`-Skill ein, schreibt die vollständige Übergabe
-> in eine Datei und gibt dazu einen kurzen, kopierfertigen Startprompt aus,
-> der diese Datei referenziert.
+> in eine Datei und startet anschließend einen neuen Thread im selben Projekt.
+> Die erste Nachricht enthält den Dateipfad und die Aufgabe aus Abschnitt 3.
+> Ohne passende Chat-Funktion erhältst du den Startprompt zum Kopieren.
 
 ## Die wichtigsten Funktionen/Befehle
 
 | Befehl | Was passiert |
 |--------|-------------|
-| `/thread` | Erzeugt einen vollständigen Übergabe-Prompt für einen neuen Thread |
+| `/thread` | Speichert die Übergabe und startet einen neuen Thread, sofern unterstützt |
 | `/thread <thema>` | Grenzt die Übergabe auf ein Thema ein |
-| `/thread --kurz` | Nur der Prompt, ohne Belegteil |
+| `/thread --kurz` | Kurze Ausgabe mit automatischem Start |
+| `/thread --nur-datei` | Speichert die Übergabe und gibt den Startprompt aus, ohne einen Thread zu öffnen |
 | `/thread --datei` | Ohne Wirkung — die Datei entsteht seit v1.1.0 immer |
 
 > [!WARNING]
@@ -108,13 +110,16 @@ nach ab:
    (siehe Ehrlichkeitsregeln).
 5. **Ausgeben** — immer als Datei unter
    `PROJEKT/UEBERGABEN/<JJJJ-MM-TT>-<thema>.md`, mit eingerückten statt
-   gezäunten Befehlen. Danach folgen drei Dinge: der Pfad, ein `cat`-Befehl
-   zum Wiedereinlesen — und, seit v1.2.0, ein kurzer **Startprompt**: der
-   Satz, den man unverändert als erste Nachricht in den neuen Thread
-   einfügt. Er nennt den Dateipfad und die nächste Aufgabe aus Abschnitt 3.
-   Wenn das Projekt Übergaben versioniert, wird auch diese geprüfte Datei
-   committed und gepusht. Ohne ihn bleibt die Übergabe ein Dokument, das man
-   selbst erst noch in eine Anweisung übersetzen muss.
+   gezäunten Befehlen. Wenn das Projekt Übergaben versioniert, wird auch
+   diese geprüfte Datei committed und gepusht.
+6. **Neuen Thread starten** — Codex Desktop verwendet die verfügbare
+   Funktion zum Erstellen eines Chats im selben Projekt. In Claude Code hängt
+   der automatische Start von der verfügbaren Chat-Funktion ab. Fehlt sie,
+   bleibt der Startprompt zum Kopieren erhalten. Ein neuer Thread liest die
+   Datei und beginnt mit der Aufgabe aus Abschnitt 3. Ein erneuter Start
+   erfolgt nur nach einem neuen Auftrag.
+7. **Ergebnis ausgeben** — Pfad, Lesebefehl und Status des neuen Threads.
+   Bei manueller Übergabe folgt der kopierfertige Prompt.
 
 ### Die acht Abschnitte des Prompts
 

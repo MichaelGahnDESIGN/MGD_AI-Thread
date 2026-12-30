@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 — 2026-12-30
+
+- `/thread` startet nach der geprüften Übergabe automatisch einen neuen Chat,
+  wenn die Umgebung das unterstützt. Der Startprompt enthält den Dateipfad
+  und die nächste Aufgabe. Bei fehlender Funktion bleibt der manuelle Start.
+- `--nur-datei` überspringt den Start. `--kurz` kürzt die Ausgabe.
+- Die beiden Befehlsvorlagen und die Dokumentation beschreiben den Ablauf.
+
 ## 1.3.0 — 2026-09-23
 
 ### Hinzugefügt

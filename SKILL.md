@@ -1,6 +1,6 @@
 ---
 name: thread
-description: Erzeugt eine vollstaendige Uebergabe, wenn das Kontextfenster knapp wird. Sammelt Projektstand, offene Aufgaben und Fallstricke zu einem Prompt, mit dem ein neuer Thread nahtlos weiterarbeitet. Fuer Claude Code und ChatGPT Codex. Ausloesen mit „/thread".
+description: Erstellt mit /thread eine geprüfte Projektübergabe und startet danach automatisch einen neuen Thread, wenn die Umgebung das unterstützt. Für Claude Code und ChatGPT Codex. Mit --nur-datei bleibt es bei der Übergabe.
 ---
 
 # /thread — Uebergabe an einen neuen Thread
@@ -18,7 +18,8 @@ Skill zwingt deshalb an mehreren Stellen zur Ehrlichkeit.
 ```
 /thread                 # Uebergabe fuer das aktuelle Projekt
 /thread <thema>         # Uebergabe auf ein Thema eingegrenzt
-/thread --kurz          # nur der Prompt, ohne Belege
+/thread --kurz          # kurze Ausgabe, automatischer Start bleibt aktiv
+/thread --nur-datei     # Übergabe ohne automatischen Start
 /thread --datei         # ohne Wirkung, die Datei entsteht seit v1.1.0 immer
 ```
 
@@ -107,7 +108,7 @@ Pruefe den Prompt gegen diese Fragen, bevor du ihn ausgibst:
 - Ist die naechste Aufgabe eine einzelne, oder eine Wunschliste?
 - Sind Behauptungen belegt? „Tests gruen" ohne Zahl ist keine Aussage.
 
-### Schritt 5 — Ausgeben
+### Schritt 5 — Übergabe speichern und prüfen
 
 **Schreib die Uebergabe IMMER in eine Datei**, nicht nur in die Antwort:
 
@@ -124,31 +125,22 @@ committe und pushe die Datei ebenfalls auf den vorgesehenen Remote-Branch.
 Andernfalls bleibt sie lokal; nenne das ausdruecklich. Pruefe nach einem Push
 den Remote-Stand und nenne in der Ausgabe den letzten bestaetigten Commit.
 
-Nenne dem Nutzer danach DREI Dinge, in dieser Reihenfolge — alle drei, nicht
-nur den Pfad:
+### Schritt 6 — Neuen Thread automatisch starten
 
-1. **Den Pfad zur Datei.**
-2. **Den `cat`-Befehl zum Wiedereinlesen**, fuer den Nutzer selbst:
+Ein ausdrücklicher Aufruf von `/thread` durch den Nutzer ist der Auftrag, nach der geprüften Übergabe **genau einen neuen Thread** zu starten. Das gilt auch mit Thema, `--kurz` oder `--datei`. Bei `--nur-datei` oder einem ausdrücklichen Wunsch nach einer reinen Übergabe entfällt der Start. Ein bloßer Hinweis auf den Skill oder das Lesen einer Übergabedatei löst keinen Start aus.
 
-   ```bash
-   cat "PROJEKT/UEBERGABEN/<JJJJ-MM-TT>-<thema>.md"
-   ```
+1. Prüfe, dass die Übergabedatei gespeichert und für den Zielthread erreichbar ist. Übernimm die konkrete nächste Aufgabe aus Abschnitt 3 und die Grenzen des Nutzerauftrags. Ein offener Push wird dokumentiert. Die lokal lesbare Übergabe reicht für einen lokalen Thread aus.
+2. Erstelle einen kurzen Startprompt mit dem absoluten Dateipfad, der nächsten Aufgabe und den geltenden Grenzen. Beispiel:
 
-3. **Einen kurzen Startprompt.** Das ist der eigentliche Zweck des Skills,
-   nicht nur ein Ablagepfad: der Satz (oder die drei Saetze), den der Nutzer
-   unveraendert als ERSTE Nachricht in den neuen Thread einfuegt. Er nennt
-   den Dateipfad ausdruecklich — der neue Agent kennt weder das Projekt noch
-   diese Sitzung und muss die Datei selbst lesen — und die naechste Aufgabe
-   aus Abschnitt 3 in einem Satz, damit der neue Thread nicht erst raten muss,
-   womit er anfaengt. Ohne diesen Startprompt bleibt die Uebergabe ein
-   Dokument, das jemand erst noch in eine Anweisung uebersetzen muss.
+       Lies zuerst die Übergabe unter /absoluter/Pfad/UEBERGABEN/2026-12-30-thema.md vollständig. Fahre dann mit Abschnitt 3 fort: Prüfe die mobile Inventaransicht. Dies ist eine Fortsetzung. Starte keine weitere Übergabe.
 
-   Beispiel:
+3. Nutze das verfügbare Werkzeug für einen neuen eigenständigen Chat. In Codex Desktop verwende `mcp__codex_app__create_thread` mit `title`, `prompt` und dem lokalen `target` des aktuellen Projekts. Ermittle die passende Projekt-ID bei Bedarf über `list_projects` anhand des Projektpfads. Bei einem projektlosen Chat nutze den passenden lokalen projektlosen Kontext. Verwende die tatsächlich angebotene Werkzeugbeschreibung. In Claude Code nutze eine vorhandene gleichwertige Funktion für einen neuen Chat. Ein Subagent oder eine Nachricht an einen bestehenden Chat erfüllt diesen Auftrag nicht.
+4. Übermittle den Startprompt als erste Nachricht und prüfe das Ergebnis. Bei bestätigter Erstellung nenne den neuen Thread und gib die vom Werkzeug verlangte Verknüpfung aus. Ein gestarteter Thread ist kein Nachweis für eine abgeschlossene Aufgabe. Bei unklarem Ergebnis keinen zweiten Startversuch auslösen.
+5. Ohne passendes Werkzeug, bei fehlendem Dateizugriff oder einem Fehler benenne den konkreten Grund und gib den Startprompt zum manuellen Einfügen aus. Bei `--nur-datei` gib ihn ebenfalls aus. Erfinde keine Thread-ID.
 
-   ```
-   Lies zuerst die Uebergabe unter PROJEKT/UEBERGABEN/2026-09-17-thema.md
-   vollstaendig und mach dann mit Abschnitt 3 weiter: <ein Satz, was zu tun ist>.
-   ```
+### Schritt 7 — Ergebnis ausgeben
+
+Nenne den Pfad zur Übergabe, den `cat`-Befehl zum Wiedereinlesen und den Startstatus. Bei erfolgreichem Start verlinke den Thread und fasse seine erste Aufgabe zusammen. Bei `--kurz` genügt die knappe Ausgabe mit Pfad und Status, bei manuellem Start zusätzlich der Startprompt. Die Datei enthält weiterhin die vollständige Übergabe.
 
 > [!WARNING]
 > **⚠️ FALLSTRICK — die Uebergabe zerreisst im Chat.** Frueher lautete dieser
